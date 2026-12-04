@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eugenia Mariotti · Software Engineer</title>
+<meta name="description" content="Twelve years of code on GitHub, visualized: languages, contributions and strengths of Eugenia Mariotti (@emariotti3).">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#111214; --surface:#191919; --surface-2:#222325; --line:#2e3033;
+  --text:#efefef; --text-2:#9c9c9c; --accent:#338ced;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s5:#e24d8b; --s6:#0aac23; --s7:#9887ef; --other:#6b6f76;
+  --h0:#222325; --h1:#0e3d7e; --h2:#1757ac; --h3:#2370cd; --h4:#519ced; --h5:#9dc8f7;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    color-scheme:light;
+    --bg:#f6f6f4; --surface:#ffffff; --surface-2:#efefef; --line:#dedede;
+    --text:#191919; --text-2:#666666; --accent:#1b64be;
+    --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s5:#ee7fac; --s6:#008a17; --s7:#6a4ce2; --other:#a3a6ab;
+    --h0:#efefef; --h1:#b6d5f8; --h2:#84b9f3; --h3:#338ced; --h4:#1b64be; --h5:#0e3d7e;
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+a{color:var(--accent);text-decoration:none} a:hover{text-decoration:underline}
+main{max-width:1080px;margin:0 auto;padding:0 24px 96px}
+header.hero{padding:88px 0 40px}
+.kicker{color:var(--text-2);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(40px,7vw,76px);line-height:1.02;margin:12px 0 20px;letter-spacing:-.03em;font-weight:700}
+.lede{font-size:clamp(18px,2.2vw,22px);max-width:760px;color:var(--text);margin:0 0 28px}
+.lede em{font-style:normal;color:var(--text-2)}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;padding:9px 16px;border:1px solid var(--line);border-radius:999px;color:var(--text);font-size:14px;background:var(--surface)}
+.btn:hover{border-color:var(--accent);text-decoration:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:44px 0 0}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.stat b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat span{color:var(--text-2);font-size:13px}
+section{margin-top:72px}
+h2{font-size:28px;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--text-2);margin:0 0 22px;max-width:760px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:22px}
+.card{min-width:0}
+.scroll{overflow-x:auto}
+.scroll svg{min-width:640px}
+.card h3{margin:0 0 2px;font-size:16px}
+.card .note{color:var(--text-2);font-size:13px;margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;align-items:start}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+svg{display:block;width:100%;height:auto;overflow:visible}
+svg text{fill:var(--text-2);font-size:11px;font-family:inherit}
+.axis path,.axis line{stroke:var(--line)} .grid line{stroke:var(--line);stroke-dasharray:2 4} .grid path{display:none}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 12px;font-size:13px;color:var(--text-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.lang-row{display:grid;grid-template-columns:128px 1fr 44px;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.lang-row .bar{height:10px;background:var(--surface-2);border-radius:5px;overflow:hidden}
+.lang-row .bar i{display:block;height:100%;background:var(--s1);border-radius:5px;width:0;transition:width .9s cubic-bezier(.2,.7,.2,1)}
+@media (prefers-reduced-motion: reduce){.lang-row .bar i{transition:none}}
+.lang-row .yrs{color:var(--text-2);font-size:11px;display:block;line-height:1.1}
+.lang-row .pct{text-align:right;color:var(--text-2);font-variant-numeric:tabular-nums}
+#tip{position:fixed;pointer-events:none;z-index:10;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px;line-height:1.45;box-shadow:0 8px 28px rgba(0,0,0,.28);opacity:0;transition:opacity .12s;max-width:280px}
+#tip b{display:block} #tip .r{display:flex;justify-content:space-between;gap:18px;color:var(--text-2)} #tip .r span:last-child{color:var(--text);font-variant-numeric:tabular-nums}
+#tip i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px}
+.strengths{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.strengths .card b.n{font-size:30px;letter-spacing:-.02em;display:block;line-height:1.1;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.strengths p{margin:8px 0 0;color:var(--text-2);font-size:14.5px}
+.strengths p strong{color:var(--text);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--text-2)}
+.work{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.work a.card{color:var(--text);display:block;padding:16px 18px}
+.work a.card:hover{border-color:var(--accent);text-decoration:none}
+.work small{color:var(--text-2);display:block;font-size:13px;margin-top:2px}
+.work .l{font-size:12px;color:var(--text-2);margin-top:8px}
+.leaf{fill:var(--s1);fill-opacity:.82;stroke:var(--surface);stroke-width:2;cursor:default;transition:fill-opacity .12s}
+.leaf:hover{fill-opacity:1}
+.leaf.priv{fill:var(--other);fill-opacity:.35;stroke:var(--other);stroke-dasharray:4 4}
+.grp{fill:none;stroke:var(--line);stroke-width:1.5}
+.grp-label{fill:var(--text);font-size:12.5px;font-weight:600;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.leaf-label{fill:#fff;font-size:10.5px;pointer-events:none;text-anchor:middle}
+.cell{rx:2}
+.sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 1.5px;vertical-align:-1px}
+footer{margin-top:72px;color:var(--text-2);font-size:13px;border-top:1px solid var(--line);padding-top:20px}
+</style>
+</head>
+<body>
+<div id="tip"></div>
+<main>
+<header class="hero">
+  <div class="kicker mono">@emariotti3 · on GitHub since 2015</div>
+  <h1>Eugenia Mariotti</h1>
+  <p class="lede">Software engineer. Twelve years of code on GitHub: kernels, sockets and assembly at the University of Buenos Aires, then the open-source <strong>Mule runtime</strong> in Java, a <strong>Vue design system</strong>, and today <strong>Python and TypeScript</strong> products. <em>Everything below is computed from my actual GitHub history.</em></p>
+  <div class="links">
+    <a class="btn" href="https://github.com/emariotti3">GitHub profile</a>
+    <a class="btn" href="https://github.com/search?q=author%3Aemariotti3+is%3Apr+is%3Amerged&type=pullrequests">My merged pull requests</a>
+    <a class="btn" href="#strengths">Strengths</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b data-count="2971">2,971</b><span>contributions, 2015 to 2026</span></div>
+    <div class="stat"><b data-count="304">304</b><span>pull requests opened, 235 merged</span></div>
+    <div class="stat"><b data-count="157">157</b><span>pull requests reviewed for others</span></div>
+    <div class="stat"><b data-count="15">15</b><span>languages with real commits</span></div>
+    <div class="stat"><b data-count="65">65</b><span>public repositories contributed to</span></div>
+  </div>
+</header>
+
+<section id="languages">
+  <h2>Languages</h2>
+  <p class="sub">Weighted by my own commits and pull requests in each repository, split by that repository's language mix. Build files and config are left out.</p>
+  <div class="grid2">
+    <div class="card">
+      <h3>How the mix changed over time</h3>
+      <p class="note">Contributions per year by language. 2023 to 2025 were spent almost entirely in private repositories, whose languages GitHub does not expose here.</p>
+      <div class="legend" id="lang-legend"></div>
+      <div id="lang-area"></div>
+    </div>
+    <div class="card">
+      <h3>Share of all attributed work</h3>
+      <p class="note">With the years each language was active.</p>
+      <div id="lang-rank"></div>
+    </div>
+  </div>
+</section>
+
+<section id="activity">
+  <h2>Twelve years of activity</h2>
+  <p class="sub">The shape of the work shifts from solo commits at university, to pull requests and code review on a large open-source codebase, to private product work.</p>
+  <div class="card" style="margin-bottom:16px">
+    <h3>Contributions per year, by kind</h3>
+    <p class="note">"Private" is activity in repositories that are not public; GitHub reports only the count.</p>
+    <div class="legend" id="year-legend"></div>
+    <div id="year-bars" class="scroll"></div>
+  </div>
+  <div class="card">
+    <h3>Every week since May 2015</h3>
+    <p class="note">One cell per week, one row per year. <span style="white-space:nowrap">Less <i class="sw" style="background:var(--h0)"></i><i class="sw" style="background:var(--h1)"></i><i class="sw" style="background:var(--h2)"></i><i class="sw" style="background:var(--h3)"></i><i class="sw" style="background:var(--h4)"></i><i class="sw" style="background:var(--h5)"></i> more</span></p>
+    <div id="heat" class="scroll"></div>
+  </div>
+</section>
+
+<section id="where">
+  <h2>Where the work went</h2>
+  <p class="sub">Each bubble is a repository, sized by my commits, pull requests and reviews in it. Hover for details.</p>
+  <div class="card"><div id="pack" class="scroll"></div></div>
+</section>
+
+<section id="strengths">
+  <h2>Strengths</h2>
+  <p class="sub">What the history above actually shows, with the evidence.</p>
+  <div class="strengths">
+    <div class="card"><b class="n">188 PRs</b><h3>JVM backend and integration runtime</h3>
+      <p>Contributor to MuleSoft's open-source <strong>Mule runtime</strong> and its core connectors (DB, SFTP, FTP, JMS, HTTP, Email, Sockets): <strong>138 merged pull requests across 20+ repositories</strong>, including connector releases.</p>
+      <div class="tags"><span class="tag">Java</span><span class="tag">Maven</span><span class="tag">JMS</span><span class="tag">JDBC</span><span class="tag">TLS / mTLS</span></div></div>
+    <div class="card"><b class="n">Race conditions</b><h3>Concurrency and hard bugs</h3>
+      <p>Fixes for <strong>reconnection races in SFTP</strong>, lost SSL session context across threads in JMS, transaction binding with cached connections, and stream state leaking between files in FTP. Before that: concurrency coursework in <strong>C++ and Rust</strong>.</p>
+      <div class="tags"><span class="tag">Threads</span><span class="tag">Transactions</span><span class="tag">Reconnection</span><span class="tag">Rust</span></div></div>
+    <div class="card"><b class="n">157 reviews</b><h3>Code review</h3>
+      <p>Reviewed <strong>157 pull requests written by other people</strong>. In 2020 and 2021 reviewing was as large a part of my public activity as writing code.</p>
+      <div class="tags"><span class="tag">Review</span><span class="tag">Release management</span><span class="tag">Docs</span></div></div>
+    <div class="card"><b class="n">C · C++ · ASM</b><h3>Systems foundations</h3>
+      <p>A small <strong>kernel in C and assembly</strong>, MIPS assembly, a socket library, a MapReduce implementation and a networked multiplayer game in C++. I know what sits under the frameworks.</p>
+      <div class="tags"><span class="tag">C</span><span class="tag">C++</span><span class="tag">Assembly</span><span class="tag">Sockets</span><span class="tag">OS</span></div></div>
+    <div class="card"><b class="n">6 services</b><h3>Full-stack product building</h3>
+      <p><strong>PetMonitor</strong>: a lost-pet finder built as Python and Node services, a face-recognition model for pets, and a JavaScript mobile app. More recently, private products in <strong>Python and TypeScript</strong>.</p>
+      <div class="tags"><span class="tag">Python</span><span class="tag">Node.js</span><span class="tag">TypeScript</span><span class="tag">ML</span><span class="tag">Docker</span></div></div>
+    <div class="card"><b class="n">15 languages</b><h3>Range</h3>
+      <p>Backend Java, a <strong>rich-text editor for Dialpad's Vue design system</strong>, Clojure rule engines, Go, data science notebooks. I pick up the language the problem needs.</p>
+      <div class="tags"><span class="tag">Vue</span><span class="tag">Clojure</span><span class="tag">Go</span><span class="tag">Jupyter</span></div></div>
+  </div>
+</section>
+
+<section id="work">
+  <h2>Selected public work</h2>
+  <p class="sub">Places to read the code.</p>
+  <div class="work">
+    <a class="card" href="https://github.com/mulesoft/mule/pulls?q=is%3Apr+author%3Aemariotti3"><b>mulesoft/mule</b><small>Pull requests to the Mule integration runtime.</small><div class="l mono">Java</div></a>
+    <a class="card" href="https://github.com/mulesoft/mule-sftp-connector/pulls?q=is%3Apr+author%3Aemariotti3"><b>mulesoft/mule-sftp-connector</b><small>Reconnection fixes, error namespaces, releases.</small><div class="l mono">Java</div></a>
+    <a class="card" href="https://github.com/mulesoft/mule-jms-connector/pulls?q=is%3Apr+author%3Aemariotti3"><b>mulesoft/mule-jms-connector</b><small>SSL session, acknowledgement and transaction fixes.</small><div class="l mono">Java</div></a>
+    <a class="card" href="https://github.com/dialpad/dialtone/pulls?q=is%3Apr+author%3Aemariotti3"><b>dialpad/dialtone</b><small>Rich-text editor component for the Dialtone design system.</small><div class="l mono">Vue · TypeScript</div></a>
+    <a class="card" href="https://github.com/PetMonitor"><b>PetMonitor</b><small>Lost-pet search: services, recognition model and mobile app.</small><div class="l mono">Python · JavaScript</div></a>
+    <a class="card" href="https://github.com/emariotti3/SISOP-KERN2"><b>SISOP-KERN2</b><small>Operating systems coursework: a small kernel.</small><div class="l mono">C · Assembly</div></a>
+    <a class="card" href="https://github.com/czarnia/Megaman"><b>Megaman</b><small>Networked multiplayer game, team project. 237 of my commits.</small><div class="l mono">C++</div></a>
+    <a class="card" href="https://github.com/emariotti3/GoLangCache"><b>GoLangCache</b><small>A cache written in Go.</small><div class="l mono">Go</div></a>
+    <a class="card" href="https://github.com/emariotti3/EventMonitorServer"><b>EventMonitorServer</b><small>Rule engine for an event monitoring system.</small><div class="l mono">Clojure</div></a>
+  </div>
+</section>
+
+<footer>
+  Data pulled from the GitHub API on 4 December 2026. Language shares are an estimate: each repository's contributions are split by its language byte mix. Built with <a href="https://d3js.org">D3</a>.
+</footer>
+</main>
+<script>
+const DATA = 
+{"years":[{"year":2015,"total":310,"commits":77,"prs":0,"reviews":0,"private":232,"other":1},{"year":2016,"total":377,"commits":372,"prs":0,"reviews":0,"private":0,"other":5},{"year":2017,"total":248,"commits":227,"prs":3,"reviews":7,"private":1,"other":10},{"year":2018,"total":207,"commits":160,"prs":34,"reviews":3,"private":3,"other":7},{"year":2019,"total":123,"commits":25,"prs":85,"reviews":10,"private":1,"other":2},{"year":2020,"total":163,"commits":55,"prs":51,"reviews":53,"private":0,"other":4},{"year":2021,"total":221,"commits":77,"prs":58,"reviews":84,"private":1,"other":1},{"year":2022,"total":124,"commits":75,"prs":32,"reviews":3,"private":8,"other":6},{"year":2023,"total":220,"commits":0,"prs":0,"reviews":0,"private":220,"other":0},{"year":2024,"total":314,"commits":12,"prs":13,"reviews":0,"private":289,"other":0},{"year":2025,"total":301,"commits":1,"prs":1,"reviews":0,"private":299,"other":0},{"year":2026,"total":363,"commits":0,"prs":10,"reviews":0,"private":352,"other":1}],"weeks":[{"year":2015,"weeks":[{"d":"2015-01-01","n":0},{"d":"2015-01-04","n":0},{"d":"2015-01-11","n":0},{"d":"2015-01-18","n":0},{"d":"2015-01-25","n":0},{"d":"2015-02-01","n":0},{"d":"2015-02-08","n":0},{"d":"2015-02-15","n":0},{"d":"2015-02-22","n":0},{"d":"2015-03-01","n":0},{"d":"2015-03-08","n":0},{"d":"2015-03-15","n":0},{"d":"2015-03-22","n":0},{"d":"2015-03-29","n":0},{"d":"2015-04-05","n":0},{"d":"2015-04-12","n":0},{"d":"2015-04-19","n":0},{"d":"2015-04-26","n":0},{"d":"2015-05-03","n":0},{"d":"2015-05-10","n":0},{"d":"2015-05-17","n":1},{"d":"2015-05-24","n":5},{"d":"2015-05-31","n":92},{"d":"2015-06-07","n":44},{"d":"2015-06-14","n":43},{"d":"2015-06-21","n":51},{"d":"2015-06-28","n":63},{"d":"2015-07-05","n":11},{"d":"2015-07-12","n":0},{"d":"2015-07-19","n":0},{"d":"2015-07-26","n":0},{"d":"2015-08-02","n":0},{"d":"2015-08-09","n":0},{"d":"2015-08-16","n":0},{"d":"2015-08-23","n":0},{"d":"2015-08-30","n":0},{"d":"2015-09-06","n":0},{"d":"2015-09-13","n":0},{"d":"2015-09-20","n":0},{"d":"2015-09-27","n":0},{"d":"2015-10-04","n":0},{"d":"2015-10-11","n":0},{"d":"2015-10-18","n":0},{"d":"2015-10-25","n":0},{"d":"2015-11-01","n":0},{"d":"2015-11-08","n":0},{"d":"2015-11-15","n":0},{"d":"2015-11-22","n":0},{"d":"2015-11-29","n":0},{"d":"2015-12-06","n":0},{"d":"2015-12-13","n":0},{"d":"2015-12-20","n":0},{"d":"2015-12-27","n":0}]},{"year":2016,"weeks":[{"d":"2016-01-01","n":0},{"d":"2016-01-03","n":0},{"d":"2016-01-10","n":0},{"d":"2016-01-17","n":0},{"d":"2016-01-24","n":0},{"d":"2016-01-31","n":0},{"d":"2016-02-07","n":0},{"d":"2016-02-14","n":0},{"d":"2016-02-21","n":0},{"d":"2016-02-28","n":0},{"d":"2016-03-06","n":0},{"d":"2016-03-13","n":0},{"d":"2016-03-20","n":5},{"d":"2016-03-27","n":2},{"d":"2016-04-03","n":0},{"d":"2016-04-10","n":0},{"d":"2016-04-17","n":0},{"d":"2016-04-24","n":0},{"d":"2016-05-01","n":11},{"d":"2016-05-08","n":27},{"d":"2016-05-15","n":18},{"d":"2016-05-22","n":22},{"d":"2016-05-29","n":34},{"d":"2016-06-05","n":49},{"d":"2016-06-12","n":40},{"d":"2016-06-19","n":51},{"d":"2016-06-26","n":2},{"d":"2016-07-03","n":0},{"d":"2016-07-10","n":0},{"d":"2016-07-17","n":7},{"d":"2016-07-24","n":0},{"d":"2016-07-31","n":0},{"d":"2016-08-07","n":0},{"d":"2016-08-14","n":0},{"d":"2016-08-21","n":0},{"d":"2016-08-28","n":0},{"d":"2016-09-04","n":3},{"d":"2016-09-11","n":0},{"d":"2016-09-18","n":0},{"d":"2016-09-25","n":0},{"d":"2016-10-02","n":0},{"d":"2016-10-09","n":0},{"d":"2016-10-16","n":0},{"d":"2016-10-23","n":0},{"d":"2016-10-30","n":0},{"d":"2016-11-06","n":6},{"d":"2016-11-13","n":22},{"d":"2016-11-20","n":25},{"d":"2016-11-27","n":0},{"d":"2016-12-04","n":0},{"d":"2016-12-11","n":49},{"d":"2016-12-18","n":4},{"d":"2016-12-25","n":0}]},{"year":2017,"weeks":[{"d":"2017-01-01","n":0},{"d":"2017-01-08","n":0},{"d":"2017-01-15","n":0},{"d":"2017-01-22","n":0},{"d":"2017-01-29","n":0},{"d":"2017-02-05","n":0},{"d":"2017-02-12","n":0},{"d":"2017-02-19","n":2},{"d":"2017-02-26","n":0},{"d":"2017-03-05","n":0},{"d":"2017-03-12","n":0},{"d":"2017-03-19","n":5},{"d":"2017-03-26","n":11},{"d":"2017-04-02","n":6},{"d":"2017-04-09","n":8},{"d":"2017-04-16","n":6},{"d":"2017-04-23","n":0},{"d":"2017-04-30","n":0},{"d":"2017-05-07","n":3},{"d":"2017-05-14","n":29},{"d":"2017-05-21","n":28},{"d":"2017-05-28","n":1},{"d":"2017-06-04","n":0},{"d":"2017-06-11","n":0},{"d":"2017-06-18","n":0},{"d":"2017-06-25","n":0},{"d":"2017-07-02","n":0},{"d":"2017-07-09","n":0},{"d":"2017-07-16","n":0},{"d":"2017-07-23","n":0},{"d":"2017-07-30","n":0},{"d":"2017-08-06","n":1},{"d":"2017-08-13","n":0},{"d":"2017-08-20","n":11},{"d":"2017-08-27","n":20},{"d":"2017-09-03","n":27},{"d":"2017-09-10","n":3},{"d":"2017-09-17","n":0},{"d":"2017-09-24","n":1},{"d":"2017-10-01","n":4},{"d":"2017-10-08","n":7},{"d":"2017-10-15","n":0},{"d":"2017-10-22","n":0},{"d":"2017-10-29","n":8},{"d":"2017-11-05","n":19},{"d":"2017-11-12","n":1},{"d":"2017-11-19","n":13},{"d":"2017-11-26","n":6},{"d":"2017-12-03","n":28},{"d":"2017-12-10","n":0},{"d":"2017-12-17","n":0},{"d":"2017-12-24","n":0},{"d":"2017-12-31","n":0}]},{"year":2018,"weeks":[{"d":"2018-01-01","n":0},{"d":"2018-01-07","n":0},{"d":"2018-01-14","n":0},{"d":"2018-01-21","n":0},{"d":"2018-01-28","n":0},{"d":"2018-02-04","n":0},{"d":"2018-02-11","n":0},{"d":"2018-02-18","n":0},{"d":"2018-02-25","n":0},{"d":"2018-03-04","n":0},{"d":"2018-03-11","n":1},{"d":"2018-03-18","n":1},{"d":"2018-03-25","n":1},{"d":"2018-04-01","n":4},{"d":"2018-04-08","n":16},{"d":"2018-04-15","n":1},{"d":"2018-04-22","n":0},{"d":"2018-04-29","n":1},{"d":"2018-05-06","n":6},{"d":"2018-05-13","n":0},{"d":"2018-05-20","n":0},{"d":"2018-05-27","n":0},{"d":"2018-06-03","n":0},{"d":"2018-06-10","n":15},{"d":"2018-06-17","n":14},{"d":"2018-06-24","n":7},{"d":"2018-07-01","n":0},{"d":"2018-07-08","n":0},{"d":"2018-07-15","n":0},{"d":"2018-07-22","n":0},{"d":"2018-07-29","n":0},{"d":"2018-08-05","n":0},{"d":"2018-08-12","n":0},{"d":"2018-08-19","n":0},{"d":"2018-08-26","n":3},{"d":"2018-09-02","n":2},{"d":"2018-09-09","n":0},{"d":"2018-09-16","n":0},{"d":"2018-09-23","n":2},{"d":"2018-09-30","n":16},{"d":"2018-10-07","n":16},{"d":"2018-10-14","n":9},{"d":"2018-10-21","n":1},{"d":"2018-10-28","n":10},{"d":"2018-11-04","n":17},{"d":"2018-11-11","n":4},{"d":"2018-11-18","n":14},{"d":"2018-11-25","n":16},{"d":"2018-12-02","n":12},{"d":"2018-12-09","n":10},{"d":"2018-12-16","n":4},{"d":"2018-12-23","n":4},{"d":"2018-12-30","n":0}]},{"year":2019,"weeks":[{"d":"2019-01-01","n":3},{"d":"2019-01-06","n":1},{"d":"2019-01-13","n":3},{"d":"2019-01-20","n":7},{"d":"2019-01-27","n":3},{"d":"2019-02-03","n":3},{"d":"2019-02-10","n":2},{"d":"2019-02-17","n":7},{"d":"2019-02-24","n":1},{"d":"2019-03-03","n":0},{"d":"2019-03-10","n":2},{"d":"2019-03-17","n":2},{"d":"2019-03-24","n":10},{"d":"2019-03-31","n":3},{"d":"2019-04-07","n":1},{"d":"2019-04-14","n":0},{"d":"2019-04-21","n":5},{"d":"2019-04-28","n":3},{"d":"2019-05-05","n":0},{"d":"2019-05-12","n":5},{"d":"2019-05-19","n":0},{"d":"2019-05-26","n":2},{"d":"2019-06-02","n":2},{"d":"2019-06-09","n":1},{"d":"2019-06-16","n":0},{"d":"2019-06-23","n":0},{"d":"2019-06-30","n":1},{"d":"2019-07-07","n":2},{"d":"2019-07-14","n":1},{"d":"2019-07-21","n":2},{"d":"2019-07-28","n":3},{"d":"2019-08-04","n":0},{"d":"2019-08-11","n":0},{"d":"2019-08-18","n":0},{"d":"2019-08-25","n":0},{"d":"2019-09-01","n":2},{"d":"2019-09-08","n":4},{"d":"2019-09-15","n":2},{"d":"2019-09-22","n":1},{"d":"2019-09-29","n":2},{"d":"2019-10-06","n":4},{"d":"2019-10-13","n":0},{"d":"2019-10-20","n":6},{"d":"2019-10-27","n":5},{"d":"2019-11-03","n":1},{"d":"2019-11-10","n":9},{"d":"2019-11-17","n":3},{"d":"2019-11-24","n":4},{"d":"2019-12-01","n":1},{"d":"2019-12-08","n":3},{"d":"2019-12-15","n":1},{"d":"2019-12-22","n":0},{"d":"2019-12-29","n":0}]},{"year":2020,"weeks":[{"d":"2020-01-01","n":0},{"d":"2020-01-05","n":1},{"d":"2020-01-12","n":2},{"d":"2020-01-19","n":2},{"d":"2020-01-26","n":0},{"d":"2020-02-02","n":0},{"d":"2020-02-09","n":0},{"d":"2020-02-16","n":2},{"d":"2020-02-23","n":0},{"d":"2020-03-01","n":0},{"d":"2020-03-08","n":3},{"d":"2020-03-15","n":7},{"d":"2020-03-22","n":0},{"d":"2020-03-29","n":0},{"d":"2020-04-05","n":3},{"d":"2020-04-12","n":3},{"d":"2020-04-19","n":9},{"d":"2020-04-26","n":1},{"d":"2020-05-03","n":1},{"d":"2020-05-10","n":2},{"d":"2020-05-17","n":3},{"d":"2020-05-24","n":4},{"d":"2020-05-31","n":1},{"d":"2020-06-07","n":2},{"d":"2020-06-14","n":1},{"d":"2020-06-21","n":6},{"d":"2020-06-28","n":3},{"d":"2020-07-05","n":0},{"d":"2020-07-12","n":10},{"d":"2020-07-19","n":6},{"d":"2020-07-26","n":0},{"d":"2020-08-02","n":9},{"d":"2020-08-09","n":7},{"d":"2020-08-16","n":0},{"d":"2020-08-23","n":1},{"d":"2020-08-30","n":12},{"d":"2020-09-06","n":0},{"d":"2020-09-13","n":1},{"d":"2020-09-20","n":3},{"d":"2020-09-27","n":2},{"d":"2020-10-04","n":0},{"d":"2020-10-11","n":5},{"d":"2020-10-18","n":11},{"d":"2020-10-25","n":5},{"d":"2020-11-01","n":3},{"d":"2020-11-08","n":4},{"d":"2020-11-15","n":9},{"d":"2020-11-22","n":0},{"d":"2020-11-29","n":0},{"d":"2020-12-06","n":0},{"d":"2020-12-13","n":3},{"d":"2020-12-20","n":4},{"d":"2020-12-27","n":12}]},{"year":2021,"weeks":[{"d":"2021-01-01","n":0},{"d":"2021-01-03","n":3},{"d":"2021-01-10","n":5},{"d":"2021-01-17","n":6},{"d":"2021-01-24","n":6},{"d":"2021-01-31","n":4},{"d":"2021-02-07","n":1},{"d":"2021-02-14","n":1},{"d":"2021-02-21","n":0},{"d":"2021-02-28","n":6},{"d":"2021-03-07","n":1},{"d":"2021-03-14","n":0},{"d":"2021-03-21","n":11},{"d":"2021-03-28","n":6},{"d":"2021-04-04","n":8},{"d":"2021-04-11","n":7},{"d":"2021-04-18","n":5},{"d":"2021-04-25","n":2},{"d":"2021-05-02","n":0},{"d":"2021-05-09","n":2},{"d":"2021-05-16","n":6},{"d":"2021-05-23","n":0},{"d":"2021-05-30","n":11},{"d":"2021-06-06","n":2},{"d":"2021-06-13","n":2},{"d":"2021-06-20","n":7},{"d":"2021-06-27","n":6},{"d":"2021-07-04","n":6},{"d":"2021-07-11","n":0},{"d":"2021-07-18","n":0},{"d":"2021-07-25","n":15},{"d":"2021-08-01","n":1},{"d":"2021-08-08","n":1},{"d":"2021-08-15","n":1},{"d":"2021-08-22","n":5},{"d":"2021-08-29","n":3},{"d":"2021-09-05","n":4},{"d":"2021-09-12","n":3},{"d":"2021-09-19","n":0},{"d":"2021-09-26","n":3},{"d":"2021-10-03","n":6},{"d":"2021-10-10","n":6},{"d":"2021-10-17","n":17},{"d":"2021-10-24","n":2},{"d":"2021-10-31","n":7},{"d":"2021-11-07","n":1},{"d":"2021-11-14","n":7},{"d":"2021-11-21","n":1},{"d":"2021-11-28","n":1},{"d":"2021-12-05","n":3},{"d":"2021-12-12","n":10},{"d":"2021-12-19","n":7},{"d":"2021-12-26","n":3}]},{"year":2022,"weeks":[{"d":"2022-01-01","n":1},{"d":"2022-01-02","n":0},{"d":"2022-01-09","n":5},{"d":"2022-01-16","n":3},{"d":"2022-01-23","n":5},{"d":"2022-01-30","n":0},{"d":"2022-02-06","n":2},{"d":"2022-02-13","n":2},{"d":"2022-02-20","n":0},{"d":"2022-02-27","n":0},{"d":"2022-03-06","n":0},{"d":"2022-03-13","n":0},{"d":"2022-03-20","n":0},{"d":"2022-03-27","n":0},{"d":"2022-04-03","n":21},{"d":"2022-04-10","n":0},{"d":"2022-04-17","n":0},{"d":"2022-04-24","n":0},{"d":"2022-05-01","n":0},{"d":"2022-05-08","n":0},{"d":"2022-05-15","n":5},{"d":"2022-05-22","n":9},{"d":"2022-05-29","n":10},{"d":"2022-06-05","n":7},{"d":"2022-06-12","n":2},{"d":"2022-06-19","n":0},{"d":"2022-06-26","n":6},{"d":"2022-07-03","n":0},{"d":"2022-07-10","n":2},{"d":"2022-07-17","n":0},{"d":"2022-07-24","n":8},{"d":"2022-07-31","n":0},{"d":"2022-08-07","n":6},{"d":"2022-08-14","n":6},{"d":"2022-08-21","n":0},{"d":"2022-08-28","n":0},{"d":"2022-09-04","n":10},{"d":"2022-09-11","n":5},{"d":"2022-09-18","n":0},{"d":"2022-09-25","n":0},{"d":"2022-10-02","n":0},{"d":"2022-10-09","n":0},{"d":"2022-10-16","n":1},{"d":"2022-10-23","n":0},{"d":"2022-10-30","n":1},{"d":"2022-11-06","n":0},{"d":"2022-11-13","n":1},{"d":"2022-11-20","n":2},{"d":"2022-11-27","n":2},{"d":"2022-12-04","n":1},{"d":"2022-12-11","n":1},{"d":"2022-12-18","n":0},{"d":"2022-12-25","n":0}]},{"year":2023,"weeks":[{"d":"2023-01-01","n":0},{"d":"2023-01-08","n":0},{"d":"2023-01-15","n":0},{"d":"2023-01-22","n":1},{"d":"2023-01-29","n":1},{"d":"2023-02-05","n":3},{"d":"2023-02-12","n":5},{"d":"2023-02-19","n":3},{"d":"2023-02-26","n":6},{"d":"2023-03-05","n":5},{"d":"2023-03-12","n":4},{"d":"2023-03-19","n":5},{"d":"2023-03-26","n":8},{"d":"2023-04-02","n":3},{"d":"2023-04-09","n":2},{"d":"2023-04-16","n":1},{"d":"2023-04-23","n":7},{"d":"2023-04-30","n":3},{"d":"2023-05-07","n":5},{"d":"2023-05-14","n":6},{"d":"2023-05-21","n":2},{"d":"2023-05-28","n":4},{"d":"2023-06-04","n":2},{"d":"2023-06-11","n":4},{"d":"2023-06-18","n":1},{"d":"2023-06-25","n":2},{"d":"2023-07-02","n":3},{"d":"2023-07-09","n":4},{"d":"2023-07-16","n":0},{"d":"2023-07-23","n":2},{"d":"2023-07-30","n":3},{"d":"2023-08-06","n":9},{"d":"2023-08-13","n":6},{"d":"2023-08-20","n":5},{"d":"2023-08-27","n":8},{"d":"2023-09-03","n":3},{"d":"2023-09-10","n":13},{"d":"2023-09-17","n":10},{"d":"2023-09-24","n":5},{"d":"2023-10-01","n":3},{"d":"2023-10-08","n":3},{"d":"2023-10-15","n":4},{"d":"2023-10-22","n":7},{"d":"2023-10-29","n":10},{"d":"2023-11-05","n":2},{"d":"2023-11-12","n":4},{"d":"2023-11-19","n":5},{"d":"2023-11-26","n":7},{"d":"2023-12-03","n":0},{"d":"2023-12-10","n":13},{"d":"2023-12-17","n":5},{"d":"2023-12-24","n":3},{"d":"2023-12-31","n":0}]},{"year":2024,"weeks":[{"d":"2024-01-01","n":3},{"d":"2024-01-07","n":1},{"d":"2024-01-14","n":11},{"d":"2024-01-21","n":6},{"d":"2024-01-28","n":7},{"d":"2024-02-04","n":4},{"d":"2024-02-11","n":4},{"d":"2024-02-18","n":5},{"d":"2024-02-25","n":6},{"d":"2024-03-03","n":7},{"d":"2024-03-10","n":7},{"d":"2024-03-17","n":6},{"d":"2024-03-24","n":5},{"d":"2024-03-31","n":3},{"d":"2024-04-07","n":5},{"d":"2024-04-14","n":16},{"d":"2024-04-21","n":7},{"d":"2024-04-28","n":4},{"d":"2024-05-05","n":4},{"d":"2024-05-12","n":5},{"d":"2024-05-19","n":8},{"d":"2024-05-26","n":7},{"d":"2024-06-02","n":0},{"d":"2024-06-09","n":0},{"d":"2024-06-16","n":2},{"d":"2024-06-23","n":0},{"d":"2024-06-30","n":2},{"d":"2024-07-07","n":3},{"d":"2024-07-14","n":7},{"d":"2024-07-21","n":5},{"d":"2024-07-28","n":8},{"d":"2024-08-04","n":10},{"d":"2024-08-11","n":17},{"d":"2024-08-18","n":3},{"d":"2024-08-25","n":8},{"d":"2024-09-01","n":2},{"d":"2024-09-08","n":12},{"d":"2024-09-15","n":9},{"d":"2024-09-22","n":3},{"d":"2024-09-29","n":9},{"d":"2024-10-06","n":8},{"d":"2024-10-13","n":11},{"d":"2024-10-20","n":17},{"d":"2024-10-27","n":3},{"d":"2024-11-03","n":1},{"d":"2024-11-10","n":8},{"d":"2024-11-17","n":6},{"d":"2024-11-24","n":5},{"d":"2024-12-01","n":2},{"d":"2024-12-08","n":8},{"d":"2024-12-15","n":10},{"d":"2024-12-22","n":3},{"d":"2024-12-29","n":1}]},{"year":2025,"weeks":[{"d":"2025-01-01","n":2},{"d":"2025-01-05","n":11},{"d":"2025-01-12","n":5},{"d":"2025-01-19","n":7},{"d":"2025-01-26","n":10},{"d":"2025-02-02","n":7},{"d":"2025-02-09","n":4},{"d":"2025-02-16","n":5},{"d":"2025-02-23","n":4},{"d":"2025-03-02","n":2},{"d":"2025-03-09","n":7},{"d":"2025-03-16","n":4},{"d":"2025-03-23","n":7},{"d":"2025-03-30","n":3},{"d":"2025-04-06","n":6},{"d":"2025-04-13","n":4},{"d":"2025-04-20","n":9},{"d":"2025-04-27","n":6},{"d":"2025-05-04","n":2},{"d":"2025-05-11","n":9},{"d":"2025-05-18","n":11},{"d":"2025-05-25","n":7},{"d":"2025-06-01","n":8},{"d":"2025-06-08","n":3},{"d":"2025-06-15","n":2},{"d":"2025-06-22","n":9},{"d":"2025-06-29","n":17},{"d":"2025-07-06","n":14},{"d":"2025-07-13","n":4},{"d":"2025-07-20","n":14},{"d":"2025-07-27","n":5},{"d":"2025-08-03","n":4},{"d":"2025-08-10","n":5},{"d":"2025-08-17","n":4},{"d":"2025-08-24","n":8},{"d":"2025-08-31","n":7},{"d":"2025-09-07","n":6},{"d":"2025-09-14","n":5},{"d":"2025-09-21","n":4},{"d":"2025-09-28","n":6},{"d":"2025-10-05","n":1},{"d":"2025-10-12","n":6},{"d":"2025-10-19","n":9},{"d":"2025-10-26","n":7},{"d":"2025-11-02","n":7},{"d":"2025-11-09","n":3},{"d":"2025-11-16","n":3},{"d":"2025-11-23","n":5},{"d":"2025-11-30","n":3},{"d":"2025-12-07","n":0},{"d":"2025-12-14","n":0},{"d":"2025-12-21","n":0},{"d":"2025-12-28","n":0}]},{"year":2026,"weeks":[{"d":"2026-01-01","n":0},{"d":"2026-01-04","n":6},{"d":"2026-01-11","n":5},{"d":"2026-01-18","n":4},{"d":"2026-01-25","n":4},{"d":"2026-02-01","n":14},{"d":"2026-02-08","n":5},{"d":"2026-02-15","n":3},{"d":"2026-02-22","n":8},{"d":"2026-03-01","n":8},{"d":"2026-03-08","n":7},{"d":"2026-03-15","n":6},{"d":"2026-03-22","n":8},{"d":"2026-03-29","n":7},{"d":"2026-04-05","n":13},{"d":"2026-04-12","n":22},{"d":"2026-04-19","n":6},{"d":"2026-04-26","n":10},{"d":"2026-05-03","n":13},{"d":"2026-05-10","n":9},{"d":"2026-05-17","n":7},{"d":"2026-05-24","n":19},{"d":"2026-05-31","n":9},{"d":"2026-06-07","n":12},{"d":"2026-06-14","n":12},{"d":"2026-06-21","n":6},{"d":"2026-06-28","n":8},{"d":"2026-07-05","n":0},{"d":"2026-07-12","n":7},{"d":"2026-07-19","n":11},{"d":"2026-07-26","n":10},{"d":"2026-08-02","n":4},{"d":"2026-08-09","n":9},{"d":"2026-08-16","n":9},{"d":"2026-08-23","n":13},{"d":"2026-08-30","n":6},{"d":"2026-09-06","n":8},{"d":"2026-09-13","n":5},{"d":"2026-09-20","n":10},{"d":"2026-09-27","n":4},{"d":"2026-10-04","n":0},{"d":"2026-10-11","n":0},{"d":"2026-10-18","n":0},{"d":"2026-10-25","n":12},{"d":"2026-11-01","n":5},{"d":"2026-11-08","n":11},{"d":"2026-11-15","n":1},{"d":"2026-11-22","n":0},{"d":"2026-11-29","n":7},{"d":"2026-12-06","n":0},{"d":"2026-12-13","n":0},{"d":"2026-12-20","n":0},{"d":"2026-12-27","n":0}]}],"langs":[{"name":"Java","value":420.7,"first":2015,"last":2026},{"name":"C++","value":332.1,"first":2016,"last":2018},{"name":"Python","value":226.8,"first":2016,"last":2026},{"name":"C","value":125.9,"first":2016,"last":2020},{"name":"JavaScript","value":96.0,"first":2017,"last":2026},{"name":"Assembly","value":55.0,"first":2017,"last":2018},{"name":"Jupyter Notebook","value":29.3,"first":2016,"last":2022},{"name":"AsciiDoc","value":27.0,"first":2019,"last":2021},{"name":"TypeScript","value":22.7,"first":2019,"last":2026},{"name":"Clojure","value":22.1,"first":2018,"last":2018},{"name":"Go","value":12.0,"first":2020,"last":2021},{"name":"HTML","value":10.4,"first":2017,"last":2022},{"name":"Vue","value":6.0,"first":2023,"last":2024},{"name":"CSS","value":4.0,"first":2023,"last":2026},{"name":"Rust","value":4.0,"first":2018,"last":2018}],"langYear":[{"year":2015,"Java":231.0,"C++":0,"Python":0,"C":0.0,"JavaScript":0,"Assembly":0,"Jupyter Notebook":0,"AsciiDoc":0,"TypeScript":0,"Clojure":0,"Go":0,"HTML":0.0,"Vue":0,"CSS":0,"Rust":0},{"year":2016,"Java":0,"C++":287.3,"Python":34.5,"C":30.7,"JavaScript":0,"Assembly":0,"Jupyter Notebook":19.5,"AsciiDoc":0,"TypeScript":0,"Clojure":0,"Go":0,"HTML":0,"Vue":0,"CSS":0,"Rust":0},{"year":2017,"Java":6.5,"C++":0.5,"Python":131.0,"C":30.5,"JavaScript":6.2,"Assembly":50.9,"Jupyter Notebook":0,"AsciiDoc":0,"TypeScript":0.0,"Clojure":0,"Go":0,"HTML":0.9,"Vue":0,"CSS":0.3,"Rust":0},{"year":2018,"Java":12.9,"C++":44.3,"Python":13.6,"C":60.7,"JavaScript":7.1,"Assembly":4.1,"Jupyter Notebook":0,"AsciiDoc":0,"TypeScript":0,"Clojure":22.1,"Go":0,"HTML":0.3,"Vue":0,"CSS":0.0,"Rust":4.0},{"year":2019,"Java":77.4,"C++":0.0,"Python":1.2,"C":3.0,"JavaScript":0.4,"Assembly":0,"Jupyter Notebook":0,"AsciiDoc":2.0,"TypeScript":1.0,"Clojure":0,"Go":0,"HTML":0.0,"Vue":0,"CSS":0.0,"Rust":0},{"year":2020,"Java":39.0,"C++":0,"Python":2.7,"C":1.0,"JavaScript":0.7,"Assembly":0,"Jupyter Notebook":0,"AsciiDoc":16.0,"TypeScript":0,"Clojure":0,"Go":10.0,"HTML":4.6,"Vue":0,"CSS":0.1,"Rust":0},{"year":2021,"Java":51.0,"C++":0,"Python":3.1,"C":0,"JavaScript":17.8,"Assembly":0,"Jupyter Notebook":8.3,"AsciiDoc":9.0,"TypeScript":7.4,"Clojure":0,"Go":2.0,"HTML":0.4,"Vue":0,"CSS":0,"Rust":0},{"year":2022,"Java":0,"C++":0,"Python":32.3,"C":0,"JavaScript":37.2,"Assembly":0,"Jupyter Notebook":1.5,"AsciiDoc":0,"TypeScript":0,"Clojure":0,"Go":0,"HTML":4.0,"Vue":0,"CSS":0,"Rust":0},{"year":2023,"Java":0,"C++":0,"Python":0,"C":0,"JavaScript":0.6,"Assembly":0,"Jupyter Notebook":0,"AsciiDoc":0,"TypeScript":0,"Clojure":0,"Go":0,"HTML":0.1,"Vue":2.8,"CSS":0.5,"Rust":0},{"year":2024,"Java":0,"C++":0,"Python":0,"C":0,"JavaScript":8.6,"Assembly":0,"Jupyter Notebook":0,"AsciiDoc":0,"TypeScript":1.4,"Clojure":0,"Go":0,"HTML":0,"Vue":3.0,"CSS":0,"Rust":0},{"year":2025,"Java":0,"C++":0,"Python":0,"C":0,"JavaScript":0.7,"Assembly":0,"Jupyter Notebook":0,"AsciiDoc":0,"TypeScript":0.1,"Clojure":0,"Go":0,"HTML":0,"Vue":0.2,"CSS":0,"Rust":0},{"year":2026,"Java":2.8,"C++":0,"Python":8.5,"C":0,"JavaScript":16.7,"Assembly":0,"Jupyter Notebook":0,"AsciiDoc":0,"TypeScript":12.8,"Clojure":0,"Go":0,"HTML":0,"Vue":0,"CSS":3.1,"Rust":0}],"repos":[{"repo":"czarnia/Megaman","group":"University \u00b7 FIUBA","commits":237,"prs":0,"reviews":0,"value":237,"lang":"C++"},{"repo":"czarnia/XtrimChichis","group":"University \u00b7 FIUBA","commits":230,"prs":0,"reviews":0,"value":230,"lang":"Java"},{"repo":"fi-ubers/app-server","group":"University \u00b7 FIUBA","commits":131,"prs":3,"reviews":5,"value":136,"lang":"Python"},{"repo":"emariotti3/66.20-ORGA","group":"University \u00b7 FIUBA","commits":67,"prs":0,"reviews":0,"value":67,"lang":"Assembly"},{"repo":"mulesoft/mule","group":"MuleSoft \u00b7 open source","commits":13,"prs":53,"reviews":7,"value":60,"lang":"Java"},{"repo":"emariotti3/VowpalWabbit","group":"University \u00b7 FIUBA","commits":51,"prs":0,"reviews":0,"value":51,"lang":"Python"},{"repo":"emariotti3/Socket","group":"University \u00b7 FIUBA","commits":45,"prs":14,"reviews":2,"value":47,"lang":"C"},{"repo":"abibilonilombardi/Concurrentes-18C2","group":"University \u00b7 FIUBA","commits":44,"prs":0,"reviews":0,"value":44,"lang":"C++"},{"repo":"mulesoft/mule-sftp-connector","group":"MuleSoft \u00b7 open source","commits":13,"prs":25,"reviews":19,"value":44,"lang":"Java"},{"repo":"mulesoft/mule-db-connector","group":"MuleSoft \u00b7 open source","commits":17,"prs":21,"reviews":20,"value":41,"lang":"Java"},{"repo":"mulesoft/docs-connectors","group":"MuleSoft \u00b7 open source","commits":22,"prs":14,"reviews":16,"value":38,"lang":"AsciiDoc"},{"repo":"emariotti3/MapReduce","group":"University \u00b7 FIUBA","commits":36,"prs":0,"reviews":0,"value":36,"lang":"C++"},{"repo":"emariotti3/SISOP-KERN2","group":"University \u00b7 FIUBA","commits":32,"prs":0,"reviews":0,"value":32,"lang":"C"},{"repo":"PetMonitor/pet-monitor-db-service","group":"PetMonitor","commits":30,"prs":15,"reviews":1,"value":31,"lang":"JavaScript"},{"repo":"emariotti3/75.42-TallerDeProgramacion","group":"University \u00b7 FIUBA","commits":30,"prs":0,"reviews":0,"value":30,"lang":"C++"},{"repo":"mulesoft/mule-jms-connector","group":"MuleSoft \u00b7 open source","commits":7,"prs":13,"reviews":16,"value":29,"lang":"Java"},{"repo":"PetMonitor/pet-monitor-app","group":"PetMonitor","commits":29,"prs":9,"reviews":0,"value":29,"lang":"JavaScript"},{"repo":"PetMonitor/pet-notice-and-search-service","group":"PetMonitor","commits":28,"prs":10,"reviews":0,"value":28,"lang":"Python"},{"repo":"repocc/TDD-2018-01-G05","group":"University \u00b7 FIUBA","commits":16,"prs":0,"reviews":0,"value":16,"lang":"Clojure"},{"repo":"mulesoft/mule-email-connector","group":"MuleSoft \u00b7 open source","commits":7,"prs":7,"reviews":8,"value":15,"lang":"Java"},{"repo":"mulesoft/mule-ftp-connector","group":"MuleSoft \u00b7 open source","commits":3,"prs":6,"reviews":9,"value":15,"lang":"Java"},{"repo":"dialpad/dialtone","group":"Dialpad \u00b7 Dialtone","commits":13,"prs":14,"reviews":0,"value":14,"lang":"JavaScript"},{"repo":"ailengonzalezperez/tp1-orgadecompus","group":"University \u00b7 FIUBA","commits":13,"prs":0,"reviews":0,"value":13,"lang":"Assembly"},{"repo":"PetMonitor/pet-face-recognition-service","group":"PetMonitor","commits":13,"prs":4,"reviews":0,"value":13,"lang":"Jupyter Notebook"},{"repo":"emariotti3/75.09-ANINFO","group":"University \u00b7 FIUBA","commits":12,"prs":0,"reviews":0,"value":12,"lang":"Java"},{"repo":"emariotti3/ATMBot","group":"Personal projects","commits":11,"prs":10,"reviews":1,"value":12,"lang":"Python"},{"repo":"emariotti3/GoLangCache","group":"Personal projects","commits":12,"prs":0,"reviews":0,"value":12,"lang":"Go"},{"repo":"ordonezf/admin-1-tp","group":"University \u00b7 FIUBA","commits":10,"prs":2,"reviews":0,"value":10,"lang":"JavaScript"},{"repo":"emariotti3/UserManagementService","group":"Personal projects","commits":10,"prs":1,"reviews":0,"value":10,"lang":"TypeScript"},{"repo":"mulesoft/mule-sockets-connector","group":"MuleSoft \u00b7 open source","commits":3,"prs":4,"reviews":5,"value":9,"lang":"Java"},{"repo":"mulesoft/mule-file-connector","group":"MuleSoft \u00b7 open source","commits":1,"prs":4,"reviews":5,"value":9,"lang":"Java"},{"repo":"emariotti3/EventMonitorServer","group":"University \u00b7 FIUBA","commits":8,"prs":0,"reviews":0,"value":8,"lang":"Clojure"},{"repo":"mulesoft/mule-http-service","group":"MuleSoft \u00b7 open source","commits":2,"prs":7,"reviews":1,"value":8,"lang":"Java"},{"repo":"mulesoft/mule-integration-tests","group":"MuleSoft \u00b7 open source","commits":3,"prs":7,"reviews":1,"value":8,"lang":"Java"},{"repo":"mulesoft/mule-api","group":"MuleSoft \u00b7 open source","commits":1,"prs":6,"reviews":1,"value":7,"lang":"Java"},{"repo":"emariotti3/cripto","group":"University \u00b7 FIUBA","commits":7,"prs":1,"reviews":0,"value":7,"lang":"HTML"},{"repo":"mulesoft/mule-java-module","group":"MuleSoft \u00b7 open source","commits":1,"prs":2,"reviews":5,"value":7,"lang":"Java"},{"repo":"mulesoft/grizzly-ahc","group":"MuleSoft \u00b7 open source","commits":0,"prs":5,"reviews":1,"value":6,"lang":"Java"},{"repo":"mulesoft/mule-compression-module","group":"MuleSoft \u00b7 open source","commits":0,"prs":0,"reviews":6,"value":6,"lang":"Java"},{"repo":"emariotti3/SISOP","group":"University \u00b7 FIUBA","commits":5,"prs":0,"reviews":0,"value":5,"lang":"C"},{"repo":"mulesoft/mule-http-connector","group":"MuleSoft \u00b7 open source","commits":2,"prs":5,"reviews":0,"value":5,"lang":"Java"},{"repo":"mulesoft/mule-aggregators-module","group":"MuleSoft \u00b7 open source","commits":0,"prs":0,"reviews":5,"value":5,"lang":"Java"},{"repo":"emariotti3/TPC","group":"University \u00b7 FIUBA","commits":4,"prs":1,"reviews":0,"value":4,"lang":"Rust"},{"repo":"tdp2-fiuba/tp1","group":"University \u00b7 FIUBA","commits":2,"prs":4,"reviews":0,"value":4,"lang":"Java"},{"repo":"mulesoft/mule-distributions","group":"MuleSoft \u00b7 open source","commits":0,"prs":3,"reviews":1,"value":4,"lang":"Java"},{"repo":"mulesoft/docs-mule-runtime","group":"MuleSoft \u00b7 open source","commits":0,"prs":3,"reviews":1,"value":4,"lang":"AsciiDoc"},{"repo":"mulesoft/mule-objectstore-connector","group":"MuleSoft \u00b7 open source","commits":0,"prs":0,"reviews":4,"value":4,"lang":"Java"},{"repo":"mulesoft/mule-wsc-connector","group":"MuleSoft \u00b7 open source","commits":0,"prs":0,"reviews":4,"value":4,"lang":"Java"},{"repo":"mulesoft/mule-xml-module","group":"MuleSoft \u00b7 open source","commits":0,"prs":0,"reviews":4,"value":4,"lang":"Java"},{"repo":"emariotti3/DataScience","group":"University \u00b7 FIUBA","commits":3,"prs":0,"reviews":0,"value":3,"lang":"Jupyter Notebook"},{"repo":"mulesoft/mule-file-commons","group":"MuleSoft \u00b7 open source","commits":1,"prs":2,"reviews":1,"value":3,"lang":"Java"},{"repo":"mulesoft/mule-json-module","group":"MuleSoft \u00b7 open source","commits":0,"prs":0,"reviews":3,"value":3,"lang":"Java"},{"repo":"fi-ubers/client","group":"University \u00b7 FIUBA","commits":1,"prs":0,"reviews":1,"value":2,"lang":"HTML"},{"repo":"fi-ubers/shared-server","group":"University \u00b7 FIUBA","commits":1,"prs":0,"reviews":1,"value":2,"lang":"JavaScript"},{"repo":"acurci-at-mulesoft/studio-support-plugin","group":"MuleSoft \u00b7 open source","commits":2,"prs":0,"reviews":0,"value":2,"lang":"Java"},{"repo":"PetMonitor/pet-image-preprocessing-service","group":"PetMonitor","commits":1,"prs":1,"reviews":1,"value":2,"lang":"Python"},{"repo":"PetMonitor/pet-dataset-contributor-service","group":"PetMonitor","commits":1,"prs":0,"reviews":1,"value":2,"lang":"JavaScript"},{"repo":"czarnia/las-chichis-prueba","group":"University \u00b7 FIUBA","commits":1,"prs":0,"reviews":0,"value":1,"lang":"Java"},{"repo":"mulesoft/mule-spring-module","group":"MuleSoft \u00b7 open source","commits":1,"prs":1,"reviews":0,"value":1,"lang":"Java"},{"repo":"mulesoft/grizzly","group":"MuleSoft \u00b7 open source","commits":0,"prs":0,"reviews":1,"value":1,"lang":"Java"},{"repo":"saantiaguilera/rete","group":"University \u00b7 FIUBA","commits":1,"prs":0,"reviews":0,"value":1,"lang":"Python"},{"repo":"jorge82/1c20-tp-1","group":"University \u00b7 FIUBA","commits":1,"prs":0,"reviews":0,"value":1,"lang":"JavaScript"},{"repo":"mulesoft/mule-scripting-module","group":"MuleSoft \u00b7 open source","commits":0,"prs":0,"reviews":1,"value":1,"lang":"Java"},{"repo":"mulesoft/mule-oauth-module","group":"MuleSoft \u00b7 open source","commits":0,"prs":0,"reviews":1,"value":1,"lang":"Java"},{"repo":"mulesoft/mule-validation-module","group":"MuleSoft \u00b7 open source","commits":0,"prs":0,"reviews":1,"value":1,"lang":"Java"}],"privateTotal":1160};
+const STATIC = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const fmt = d3.format(","), tip = d3.select("#tip");
+function showTip(ev, html){ tip.html(html).style("opacity",1);
+  const w = tip.node().offsetWidth, h = tip.node().offsetHeight;
+  let x = ev.clientX + 14, y = ev.clientY + 14;
+  if (x + w > innerWidth - 8) x = ev.clientX - w - 14;
+  if (y + h > innerHeight - 8) y = ev.clientY - h - 14;
+  tip.style("left", x+"px").style("top", y+"px"); }
+const hideTip = () => tip.style("opacity",0);
+const row = (c,k,v) => `<div class="r"><span>${c?`<i style="background:var(${c})"></i>`:""}${k}</span><span>${v}</span></div>`;
+
+/* count-up */
+document.querySelectorAll("[data-count]").forEach(el => { const n = +el.dataset.count;
+  if (STATIC) return;
+  d3.select(el).transition().duration(1200).tween("t", () => { const i = d3.interpolateRound(0,n); return t => el.textContent = fmt(i(t)); }); });
+
+/* ---------- languages: stacked area ---------- */
+const TOP = DATA.langs.slice(0,6).map(d => d.name), KEYS = [...TOP, "Other"];
+const LCOL = Object.fromEntries(KEYS.map((k,i) => [k, k==="Other" ? "--other" : "--s"+(i+1)]));
+const ly = DATA.langYear.map(d => { const o = {year:d.year}; let other = 0;
+  for (const k in d) if (k!=="year") { if (TOP.includes(k)) o[k]=d[k]; else other += d[k]; }
+  o.Other = Math.round(other*10)/10; return o; });
+d3.select("#lang-legend").selectAll("span").data(KEYS).join("span").html(k => `<i style="background:var(${LCOL[k]})"></i>${k}`);
+(function(){
+  const W=620,H=440,m={t:10,r:14,b:26,l:34};
+  const svg = d3.select("#lang-area").append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("role","img").attr("aria-label","Stacked area chart of contributions per year by language");
+  const x = d3.scaleLinear([2015,2026],[m.l,W-m.r]);
+  const series = d3.stack().keys(KEYS)(ly);
+  const y = d3.scaleLinear([0, d3.max(series.at(-1), d => d[1])],[H-m.b,m.t]).nice();
+  svg.append("g").attr("class","grid").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W-m.l-m.r)).tickFormat(""));
+  svg.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8)).call(g => g.select(".domain").remove());
+  svg.append("g").attr("class","axis").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).ticks(12).tickFormat(d3.format("d")).tickSize(0).tickPadding(9));
+  const area = d3.area().x(d => x(d.data.year)).y0(d => y(d[0])).y1(d => y(d[1])).curve(d3.curveMonotoneX);
+  svg.append("g").selectAll("path").data(series).join("path").attr("d",area)
+    .style("fill", d => `var(${LCOL[d.key]})`).style("stroke","var(--surface)").attr("stroke-width",1.5).attr("fill-opacity",.92);
+  svg.append("text").attr("x",x(2024)).attr("y",y(0)-34).attr("text-anchor","middle").text("private work");
+  svg.append("text").attr("x",x(2024)).attr("y",y(0)-20).attr("text-anchor","middle").text("2023 to 2025");
+  const cross = svg.append("line").attr("y1",m.t).attr("y2",H-m.b).style("stroke","var(--text-2)").attr("stroke-dasharray","3 3").attr("opacity",0);
+  svg.append("rect").attr("x",m.l).attr("y",m.t).attr("width",W-m.l-m.r).attr("height",H-m.t-m.b).attr("fill","transparent")
+    .on("mousemove", ev => { const yr = Math.round(x.invert(d3.pointer(ev)[0])); const d = ly.find(e => e.year===yr); if(!d) return;
+      cross.attr("x1",x(yr)).attr("x2",x(yr)).attr("opacity",1);
+      const rows = KEYS.filter(k => d[k]>=0.5).sort((a,b)=>d[b]-d[a]).map(k => row(LCOL[k],k,Math.round(d[k]))).join("");
+      showTip(ev, `<b>${yr}</b>${rows || '<div class="r"><span>No public language data</span></div>'}`); })
+    .on("mouseleave", () => { cross.attr("opacity",0); hideTip(); });
+})();
+
+/* ---------- languages: ranked list ---------- */
+(function(){
+  const total = d3.sum(DATA.langs, d => d.value), max = DATA.langs[0].value;
+  const rows = d3.select("#lang-rank").selectAll("div").data(DATA.langs).join("div").attr("class","lang-row");
+  rows.append("div").html(d => `${d.name}<span class="yrs mono">${d.first===d.last ? d.first : d.first+" to "+d.last}</span>`);
+  rows.append("div").attr("class","bar").append("i").attr("data-w", d => Math.max(1.5, d.value/max*100));
+  rows.append("div").attr("class","pct").text(d => { const p = d.value/total*100; return p<1 ? "<1%" : Math.round(p)+"%"; });
+  const setW = () => rows.selectAll("i").style("width", function(){ return this.dataset.w+"%"; });
+  STATIC ? setW() : setTimeout(setW, 60);
+})();
+
+/* ---------- years: stacked bars ---------- */
+(function(){
+  const K = [["commits","Commits","--s1"],["prs","Pull requests","--s2"],["reviews","Code reviews","--s3"],["private","Private","--s4"],["other","Issues and new repos","--s5"]];
+  d3.select("#year-legend").selectAll("span").data(K).join("span").html(k => `<i style="background:var(${k[2]})"></i>${k[1]}`);
+  const W=1000,H=300,m={t:22,r:8,b:26,l:34};
+  const svg = d3.select("#year-bars").append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("role","img").attr("aria-label","Stacked bar chart of contributions per year by kind");
+  const x = d3.scaleBand(DATA.years.map(d => d.year),[m.l,W-m.r]).padding(.38);
+  const y = d3.scaleLinear([0,400],[H-m.b,m.t]);
+  svg.append("g").attr("class","grid").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W-m.l-m.r)).tickFormat(""));
+  svg.append("g").attr("class","axis").attr("transform",`translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0).tickPadding(8)).call(g => g.select(".domain").remove());
+  svg.append("g").attr("class","axis").attr("transform",`translate(0,${H-m.b})`).call(d3.axisBottom(x).tickSize(0).tickPadding(9));
+  const g = svg.append("g").selectAll("g").data(DATA.years).join("g").attr("transform", d => `translate(${x(d.year)},0)`)
+    .on("mousemove", (ev,d) => showTip(ev, `<b>${d.year} · ${fmt(d.total)} contributions</b>` + K.filter(k => d[k[0]]>0).map(k => row(k[2],k[1],fmt(d[k[0]]))).join("")))
+    .on("mouseleave", hideTip);
+  g.each(function(d){ let acc = 0; const sel = d3.select(this);
+    sel.append("rect").attr("width",x.bandwidth()).attr("y",m.t).attr("height",H-m.b-m.t).attr("fill","transparent");
+    for (const k of K){ const v = d[k[0]]; if(!v) continue; const y0 = y(acc), y1 = y(acc+v); acc += v;
+      const h = y0-y1; if (h < 0.5) continue;
+      sel.append("rect").attr("x",0).attr("width",x.bandwidth()).attr("y",y1).attr("height",Math.max(0.5,h-(h>3?2:0))).attr("rx",2).style("fill",`var(${k[2]})`); }
+    sel.append("text").attr("x",x.bandwidth()/2).attr("y",y(acc)-7).attr("text-anchor","middle").style("fill","var(--text)").text(fmt(d.total)); });
+})();
+
+/* ---------- heatmap: year rows x weeks ---------- */
+(function(){
+  const c=15,gp=3,m={t:18,l:40}, W=m.l+53*(c+gp), H=m.t+12*(c+gp);
+  const svg = d3.select("#heat").append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("role","img").attr("aria-label","Heatmap of weekly contributions, one row per year");
+  const level = n => n===0 ? 0 : n<=3 ? 1 : n<=8 ? 2 : n<=16 ? 3 : n<=30 ? 4 : 5;
+  const pd = d3.utcParse("%Y-%m-%d"), f = d3.utcFormat("%b %-d, %Y");
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  svg.append("g").selectAll("text").data(months).join("text").attr("x",(d,i) => m.l + i*53/12*(c+gp)).attr("y",10).text(d => d);
+  const rows = svg.append("g").selectAll("g").data(DATA.weeks).join("g").attr("transform",(d,i) => `translate(0,${m.t+i*(c+gp)})`);
+  rows.append("text").attr("x",0).attr("y",c-3).text(d => d.year);
+  rows.selectAll("rect").data(d => d.weeks).join("rect").attr("class","cell")
+    .attr("x", d => m.l + Math.min(52, d3.utcMonday.count(d3.utcYear(pd(d.d)), pd(d.d)) + (d3.utcYear(pd(d.d)).getUTCDay()===1?0:0))*(c+gp))
+    .attr("width",c).attr("height",c).style("fill", d => `var(--h${level(d.n)})`)
+    .on("mousemove",(ev,d) => showTip(ev, `<b>Week of ${f(pd(d.d))}</b>${row("", "Contributions", d.n)}`)).on("mouseleave",hideTip);
+})();
+
+/* ---------- pack ---------- */
+(function(){
+  const W=1000, GAP=34, LABELW=190;
+  const groups = d3.groups(DATA.repos.filter(d => d.value>0), d => d.group).map(([name,children]) => ({name,children}));
+  groups.push({name:"Private repositories · 2023 to 2026", priv:true, children:[{repo:"Private work", priv:true, value:DATA.privateTotal, lang:"not public"}]});
+  groups.forEach(g => { g.total = d3.sum(g.children, d => d.value);
+    g.nodes = d3.packSiblings(g.children.map(d => ({r: Math.sqrt(d.value)+0.35, data:d})));
+    const e = d3.packEnclose(g.nodes); g.nodes.forEach(n => { n.x -= e.x; n.y -= e.y; }); g.r = e.r + (g.priv ? 0 : 1.2); });
+  groups.sort((a,b) => b.total - a.total);
+  const big = groups.slice(0,3), small = groups.slice(3);
+  const unitW = d3.sum(big, g => 2*g.r) + 2*d3.max(small, g => g.r);
+  const k = (W - GAP*3 - LABELW) / unitW;
+  const bigH = 2*big[0].r*k, smallH = d3.sum(small, g => 2*g.r*k) + GAP*(small.length-1);
+  const H = Math.max(bigH, smallH) + 64, cy = (H-28)/2;
+  let x = 0;
+  big.forEach(g => { g.cx = x + g.r*k; g.cy = cy; x += 2*g.r*k + GAP; g.lx = g.cx; g.ly = cy + big[0].r*k + 24; g.anchor = "middle"; });
+  const colR = d3.max(small, g => g.r)*k; let y = cy - smallH/2;
+  small.forEach(g => { g.cx = x + colR; g.cy = y + g.r*k; y += 2*g.r*k + GAP; g.lx = g.cx + g.r*k + 12; g.ly = g.cy + 4; g.anchor = "start"; });
+  const svg = d3.select("#pack").append("svg").attr("viewBox",`0 0 ${W} ${H}`).attr("role","img").attr("aria-label","Bubble chart of repositories grouped by context");
+  const gs = svg.selectAll("g.g").data(groups).join("g").attr("class","g").attr("transform", g => `translate(${g.cx},${g.cy})`);
+  gs.filter(g => !g.priv).append("circle").attr("class","grp").attr("r", g => g.r*k);
+  gs.selectAll("circle.leaf").data(g => g.nodes).join("circle").attr("class", d => "leaf"+(d.data.priv?" priv":""))
+    .attr("cx",d=>d.x*k).attr("cy",d=>d.y*k).attr("r",0)
+    .on("mousemove",(ev,d) => { const v = d.data; showTip(ev, v.priv
+        ? `<b>Private repositories</b>${row("","Contributions",fmt(v.value))}<div class="r"><span>Work whose details are not public.</span></div>`
+        : `<b>${v.repo}</b>${row("","Main language",v.lang)}${v.commits?row("","Commits",v.commits):""}${v.prs?row("","Pull requests",v.prs):""}${v.reviews?row("","Reviews",v.reviews):""}`); })
+    .on("mouseleave",hideTip)
+    .call(sel => { const R = d => Math.max(1.5, (d.r-0.35)*k - 1); STATIC ? sel.attr("r",R) : sel.transition().duration(900).delay((d,i) => i*10).attr("r",R); });
+  gs.selectAll("text.leaf-label").data(g => g.nodes.filter(d => d.r*k > 27)).join("text").attr("class","leaf-label").attr("x",d=>d.x*k).attr("y",d=>d.y*k+4)
+    .style("fill", d => d.data.priv ? "var(--text)" : "#fff")
+    .text(d => d.data.priv ? fmt(d.data.value)+" contributions" : d.data.repo.split("/")[1].slice(0, Math.floor(d.r*k/3.3)));
+  svg.append("g").selectAll("text").data(groups).join("text").attr("class","grp-label").attr("text-anchor",g=>g.anchor).attr("x",g=>g.lx).attr("y",g=>g.ly)
+    .text(g => g.priv ? g.name : `${g.name} · ${fmt(g.total)}`);
+})();
+</script>
+</body>
+</html>
