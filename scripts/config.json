@@ -1,0 +1,77 @@
+{
+  "login": "emariotti3",
+  "since_year": 2015,
+  "_self_reported": "Private work in repos you can no longer read: GitHub keeps only the count. Give it a period and a language split (percentages). Shown on the page as self-reported.",
+  "self_reported": [
+    {
+      "label": "Dialpad",
+      "from": "2022-10-01",
+      "to": "2026-10-31",
+      "languages": {
+        "Vue": 70,
+        "Python": 30
+      }
+    }
+  ],
+  "_ignored_languages": "Build and config files: left out of the language shares.",
+  "ignored_languages": [
+    "Dockerfile",
+    "Makefile",
+    "Shell",
+    "Procfile",
+    "HCL",
+    "Batchfile",
+    "PowerShell",
+    "CMake",
+    "Nix",
+    "Mako",
+    "Jinja"
+  ],
+  "_language_overrides": "Use these languages instead of what GitHub reports for a repo (GitHub reports the AsciiDoc docs repos as HTML).",
+  "language_overrides": {
+    "mulesoft/docs-connectors": {
+      "AsciiDoc": 1
+    },
+    "mulesoft/docs-mule-runtime": {
+      "AsciiDoc": 1
+    }
+  },
+  "_hidden_repos": "Public repos still counted in the totals, but not drawn as a bubble.",
+  "hidden_repos": [
+    "emariotti3/emariotti3",
+    "emariotti3/emariotti3.github.io"
+  ],
+  "_groups": "Bubble group for a public repo: exact repo first, then its owner, then the fallbacks.",
+  "owner_groups": {
+    "mulesoft": "MuleSoft · open source",
+    "acurci-at-mulesoft": "MuleSoft · open source",
+    "PetMonitor": "PetMonitor",
+    "dialpad": "Dialpad · Dialtone",
+    "fi-ubers": "University · FIUBA",
+    "tdp2-fiuba": "University · FIUBA",
+    "czarnia": "University · FIUBA",
+    "repocc": "University · FIUBA",
+    "abibilonilombardi": "University · FIUBA",
+    "ailengonzalezperez": "University · FIUBA",
+    "ordonezf": "University · FIUBA",
+    "saantiaguilera": "University · FIUBA",
+    "jorge82": "University · FIUBA"
+  },
+  "repo_groups": {
+    "emariotti3/66.20-ORGA": "University · FIUBA",
+    "emariotti3/VowpalWabbit": "University · FIUBA",
+    "emariotti3/Socket": "University · FIUBA",
+    "emariotti3/MapReduce": "University · FIUBA",
+    "emariotti3/SISOP-KERN2": "University · FIUBA",
+    "emariotti3/SISOP": "University · FIUBA",
+    "emariotti3/75.42-TallerDeProgramacion": "University · FIUBA",
+    "emariotti3/75.09-ANINFO": "University · FIUBA",
+    "emariotti3/75.43-INTRO": "University · FIUBA",
+    "emariotti3/EventMonitorServer": "University · FIUBA",
+    "emariotti3/cripto": "University · FIUBA",
+    "emariotti3/TPC": "University · FIUBA",
+    "emariotti3/DataScience": "University · FIUBA"
+  },
+  "own_repo_group": "Personal projects",
+  "default_group": "Other open source"
+}
