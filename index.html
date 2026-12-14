@@ -39,8 +39,23 @@ h1{font-size:clamp(40px,7vw,76px);line-height:1.02;margin:12px 0 20px;letter-spa
 .btn:hover{border-color:var(--accent);text-decoration:none}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.primary:hover{filter:brightness(1.1)}
-#hire{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:28px 32px}
-#hire h2{margin-top:0}
+#hire{position:relative;margin:56px 0 8px;padding:40px;border-radius:20px;overflow:hidden;
+  background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 22%,var(--surface)) 0%,var(--surface) 55%,color-mix(in srgb,var(--s3) 16%,var(--surface)) 100%);
+  border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line))}
+#hire .tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
+#hire .tag i{width:9px;height:9px;border-radius:50%;background:var(--s6);box-shadow:0 0 0 4px color-mix(in srgb,var(--s6) 25%,transparent)}
+#hire h2{font-size:clamp(28px,4vw,40px);line-height:1.15;margin:12px 0 10px}
+#hire .pitch{max-width:640px;color:var(--text-2);margin:0 0 28px}
+#hire .offer{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin-bottom:28px}
+#hire .offer div{position:relative;background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--line);border-radius:12px;padding:16px}
+#hire .offer div.new{border-color:var(--accent)}
+#hire .offer b{display:block;margin-bottom:4px}
+#hire .offer small{color:var(--text-2);font-size:13px;line-height:1.5;display:block}
+#hire .offer em{position:absolute;top:10px;right:12px;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+@media (max-width:600px){#hire{padding:24px 20px;margin-top:40px}#hire .offer{grid-template-columns:1fr}}
+#hire .cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+#hire .cta .btn.primary{font-size:16px;padding:13px 24px;font-weight:600}
+#hire .cta span{color:var(--text-2);font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:44px 0 0}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
 .stat b{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
@@ -100,7 +115,7 @@ footer{margin-top:72px;color:var(--text-2);font-size:13px;border-top:1px solid v
   <h1>Eugenia Mariotti</h1>
   <p class="lede">Software engineer. Twelve years of code on GitHub: kernels, sockets and assembly at the University of Buenos Aires, then the open-source <strong>Mule runtime</strong> in Java, a <strong>Vue design system</strong>, and today backend services and products in <strong>Python, TypeScript and Java</strong>. <em>Everything below is computed from my actual GitHub history.</em></p>
   <div class="links">
-    <a class="btn primary" href="mailto:emariotti93@gmail.com?subject=Freelance%20project">Available for freelance work</a>
+    <a class="btn primary" href="#hire">Available for freelance work</a>
     <a class="btn" href="https://github.com/emariotti3">GitHub profile</a>
     <a class="btn" href="https://github.com/search?q=author%3Aemariotti3+is%3Apr+is%3Amerged&type=pullrequests">My merged pull requests</a>
     <a class="btn" href="#strengths">Strengths</a>
@@ -113,6 +128,22 @@ footer{margin-top:72px;color:var(--text-2);font-size:13px;border-top:1px solid v
     <div class="stat" data-stat="repos"><b data-count="78">78</b><span>repositories contributed to, 8 of them private</span></div>
   </div>
 </header>
+
+<section id="hire">
+  <div class="tag"><i></i>Open to freelance projects</div>
+  <h2>Need something built? Let's work together.</h2>
+  <p class="pitch">I take on freelance work end to end: understanding the problem, building it, testing it and keeping it
+  running in production. Tell me what you're building and when you need it.</p>
+  <div class="offer">
+    <div class="new"><b>AI integrations<em>New</em></b><small>LLM features on top of your own data and APIs: tool calling, grounded answers that cite real numbers, agent workflows.</small></div>
+    <div><b>Backend and APIs</b><small>Services and REST APIs in Python (Django, FastAPI), TypeScript (Node) or Java.</small></div>
+    <div><b>Integrations</b><small>Connecting third-party systems reliably: retries, idempotency, syncs that don't duplicate data.</small></div>
+    <div><b>Data pipelines</b><small>Events, queues and analytics: Kafka, Postgres, MongoDB, scheduled jobs.</small></div>
+    <div><b>Frontends</b><small>Vue and React interfaces, dashboards and design-system components.</small></div>
+  </div>
+  <div class="cta"><a class="btn primary" href="mailto:emariotti93@gmail.com?subject=Freelance%20project">Email me about your project →</a><span>emariotti93@gmail.com · based in Buenos Aires, working remotely</span></div>
+</section>
+
 
 <section id="languages">
   <h2>Languages</h2>
@@ -198,12 +229,6 @@ footer{margin-top:72px;color:var(--text-2);font-size:13px;border-top:1px solid v
   </div>
 </section>
 
-<section id="hire">
-  <h2>Work with me</h2>
-  <p>I take on freelance projects: backend services and APIs in Python, TypeScript or Java, integrations with
-  third-party systems, data pipelines, and Vue frontends. Tell me what you're building and when you need it.</p>
-  <div class="links"><a class="btn primary" href="mailto:emariotti93@gmail.com?subject=Freelance%20project">Email me about a project</a></div>
-</section>
 
 <footer>
   Data pulled from the GitHub API on <span id="updated">14 December 2026</span>. Private repositories count only toward totals and language shares; their names and contents are not shown. Where a private repository can no longer be read, its language split is self-reported, as noted under the language chart. Language shares are an estimate: each repository's contributions are split by its language byte mix. Built with <a href="https://d3js.org">D3</a>.
